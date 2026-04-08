@@ -16,9 +16,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the rest of the environment code
 COPY --chown=user . .
 
-# Set default environment variables (These will be overwritten by the hackathon runner)
-ENV API_BASE_URL="https://api.openai.com/v1"
-ENV MODEL_NAME="gpt-4o-mini"
+# Expose the default port for Hugging Face Spaces
+EXPOSE 7860
 
-# Command to run the baseline agent (or whatever the OpenEnv validator triggers)
-CMD ["python", "inference.py"]
+# Command to start the OpenEnv API server
+CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "7860"]

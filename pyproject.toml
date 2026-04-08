@@ -1,0 +1,9 @@
+[project]
+name = "soc-analyst-simulator"
+version = "1.0.0"
+description = "Automated SOC Analyst: Incident Response"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic"
+]
