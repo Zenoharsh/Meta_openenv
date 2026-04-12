@@ -85,7 +85,7 @@ This architecture is designed for immediate deployment to Hugging Face Spaces vi
 
 To validate the deployment against OpenEnv standards:
 ```bash
-./validate-submission.sh <YOUR_HUGGING_FACE_SPACE_URL> .
+./validate-submission.sh https://zenoharsh01-openenv.hf.space .
 ```
 
 ---
