@@ -32,3 +32,61 @@ This repository contains a fully containerized, multi-mode compliant OpenEnv arc
 ├── Dockerfile            # Container configuration exposing Port 7860
 ├── pyproject.toml        # uv package configuration & entry points
 └── uv.lock               # Dependency lockfile
+```
+
+## 🛠️ Tasks Evaluated
+
+1. **Task 1: High-Confidence Threat Triage (Easy)**
+   * **Objective:** Identify and block a glaringly obvious malicious IP without disrupting normal traffic.
+2. **Task 2: The False Positive Trap (Medium)**
+   * **Objective:** Recognize a scheduled backup server transfer and dismiss the alert without causing a self-inflicted business outage.
+3. **Task 3: Multi-Step Kill Chain (Hard)**
+   * **Objective:** Detect lateral malware movement and isolate the compromised host. 
+   * **Grading:** Uses a linear decay function calculating efficiency based on the number of steps taken before isolation.
+
+## ⚙️ Local Setup & Installation
+
+This project uses `uv` for lightning-fast dependency management.
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Zenoharsh/Meta_openenv.git
+   cd Meta_openenv
+   ```
+
+2. **Install dependencies using uv:**
+   ```bash
+   pip install uv
+   uv sync
+   ```
+
+3. **Run the API Server locally:**
+   ```bash
+   uv run server
+   ```
+   *The server will start on `http://0.0.0.0:7860`.*
+
+## 🧠 Running the Agent
+
+To execute the autonomous agent pipeline across all three tasks:
+```bash
+export OPENAI_API_KEY="your-api-key"
+python inference.py
+```
+
+## ☁️ Cloud Deployment (Hugging Face)
+
+This architecture is designed for immediate deployment to Hugging Face Spaces via Docker. 
+1. Create a Blank Docker Space.
+2. Push this repository to the Space.
+3. Hugging Face will automatically read the `Dockerfile`, install the `uv.lock` dependencies, and spin up the FastAPI server on port `7860`.
+
+## 📜 Evaluation
+
+To validate the deployment against OpenEnv standards:
+```bash
+./validate-submission.sh <YOUR_HUGGING_FACE_SPACE_URL> .
+```
+
+---
+*Built for the Scaler OpenEnv Hackathon — April 2026*
