@@ -48,5 +48,4 @@ class Observation(BaseModel):
 class Reward(BaseModel):
     score_delta: float = Field(
         ..., 
-        description="Change in score based on the effectiveness and safety of the last action. Ranges from -1.0 to 1.0."
-    )
+        description="Change in score based on the effectiveness and safety of the last action. Ranges from -1.0 to 1.0.")

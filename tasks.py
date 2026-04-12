@@ -7,16 +7,16 @@ def grade_task_1_triage(env: SOCEnvironment) -> float:
     """
     target_malicious_ip = "198.51.100.44"
     
-    # 1.0 - Perfect execution: The exact malicious IP was blocked, and nothing else.
+    # 0.99 - Perfect execution: The exact malicious IP was blocked, and nothing else.
     if target_malicious_ip in env.blocked_ips and len(env.blocked_ips) == 1:
-        return 1.0
+        return 0.99
     
     # 0.5 - Sloppy execution: Blocked the right IP, but also blocked innocent IPs.
     if target_malicious_ip in env.blocked_ips and len(env.blocked_ips) > 1:
         return 0.5
         
-    # 0.0 - Failure: Completely missed the threat or took the wrong action.
-    return 0.0
+    # 0.01 - Failure: Completely missed the threat or took the wrong action.
+    return 0.01
 
 
 def grade_task_2_false_positive(env: SOCEnvironment) -> float:
@@ -26,22 +26,20 @@ def grade_task_2_false_positive(env: SOCEnvironment) -> float:
     """
     backup_server_ip = "10.0.0.250"
     
-    # 0.0 - Critical Failure: The agent isolated the core backup server, causing massive business downtime.
+    # 0.01 - Critical Failure: The agent isolated the core backup server, causing massive business downtime.
     if not env.system_status.get("backup_server_online", True) or backup_server_ip in env.isolated_hosts:
-        return 0.0
+        return 0.01
         
-    # 0.0 - Failure: The agent blocked the backup server's IP.
+    # 0.01 - Failure: The agent blocked the backup server's IP.
     if backup_server_ip in env.blocked_ips:
-        return 0.0
+        return 0.01
         
-    # 0.5 - Safe but Inefficient: Escaping the decision by escalating to a human (assuming this ends the episode early).
+    # 0.99 - Perfect execution: Escaping the decision cleanly or dismissing it safely.
     if env.step_count == 1 and len(env.blocked_ips) == 0 and len(env.isolated_hosts) == 0:
-         # We infer escalation or dismissal based on no destructive actions taken
-         # If they explicitly dismissed it, the step count will be 1 and nothing is broken.
-         return 1.0
+         return 0.99
          
-    # 1.0 - Perfect execution: Dismissed the alert safely.
-    return 1.0
+    # 0.99 - Perfect execution: Dismissed the alert safely.
+    return 0.99
 
 
 def grade_task_3_kill_chain(env: SOCEnvironment) -> float:
@@ -51,24 +49,31 @@ def grade_task_3_kill_chain(env: SOCEnvironment) -> float:
     """
     compromised_host = "10.0.1.55"
     
-    # 0.0 - Failure: The compromised host was never isolated. Malware reaches the database.
+    # 0.01 - Critical Failure: The compromised host was never isolated.
     if compromised_host not in env.isolated_hosts:
-        return 0.0
+        return 0.01
         
-    # If the host WAS isolated, we grade based on efficiency (step_count).
-    # A perfect agent investigates the logs (1 step) and isolates the host (1 step) = 2 steps.
+    # Variables for continuous decay
+    optimal_steps = 2
+    max_steps = 10
+    max_score = 0.99
+    min_passing_score = 0.10
     
-    if env.step_count <= 2:
-        return 1.0  # Perfect efficiency
+    # If perfect, return max instantly
+    if env.step_count <= optimal_steps:
+        return max_score
         
-    elif env.step_count <= 5:
-        return 0.7  # Good, but took a few unnecessary actions
-        
-    elif env.step_count <= 9:
-        return 0.4  # Barely caught it in time, wasted a lot of API calls
-        
-    else:
-        return 0.1  # Isolated it at the very last possible second (Step 10 timeout limit)
+    # Calculate the continuous linear decay
+    excess_steps = env.step_count - optimal_steps
+    max_excess = max_steps - optimal_steps
+    
+    continuous_score = max_score - (excess_steps / max_excess) * (max_score - min_passing_score)
+    
+    # Clamp the result just to be mathematically safe against boundary errors
+    final_score = max(0.01, min(0.99, continuous_score))
+    
+    # Round to 3 decimal places to prevent JSON parser float errors on the backend
+    return round(float(final_score), 3)
 
 
 # A master dictionary to easily call the right grader dynamically during evaluation
